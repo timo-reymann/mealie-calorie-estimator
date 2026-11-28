@@ -1,3 +1,9 @@
+## [1.14.2](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.1...v1.14.2) (2026-11-28)
+
+### Bug Fixes
+
+* **deps:** update npm major ([b891a16](https://github.com/timo-reymann/mealie-calorie-estimator/commit/b891a16d18f2c14bd53b943af9ebadd18b944a6c))
+
 ## [1.14.1](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.0...v1.14.1) (2026-11-23)
 
 ### Bug Fixes
