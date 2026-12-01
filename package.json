@@ -1,6 +1,6 @@
 {
   "name": "mealie-calorie-estimator",
-  "version": "1.14.2",
+  "version": "1.14.3",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",

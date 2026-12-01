@@ -1,3 +1,9 @@
+## [1.14.3](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.2...v1.14.3) (2026-12-01)
+
+### Bug Fixes
+
+* **estimator:** Fall back to the yield quantity when servings is 0 ([bc29c39](https://github.com/timo-reymann/mealie-calorie-estimator/commit/bc29c396c2396a6ee23361547fe275779a82ee13))
+
 ## [1.14.2](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.1...v1.14.2) (2026-11-28)
 
 ### Bug Fixes
