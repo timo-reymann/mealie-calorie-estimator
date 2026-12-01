@@ -71,6 +71,10 @@ function addToTotal(total: NutrientSet, nutrients: NutrientSet, grams: number): 
   }
 }
 
+function positiveOrNull(value: number | null | undefined): number | null {
+  return value != null && Number.isFinite(value) && value > 0 ? value : null
+}
+
 function divideByServings(total: NutrientSet, servings: number): NutrientSet {
   const div = (v: number | null): number | null => (v !== null ? Math.round(v / servings) : null)
   return {
@@ -177,8 +181,8 @@ export async function estimateRecipe(recipe: MealieRecipe): Promise<EstimateResu
     })
   }
 
-  const servings = recipe.recipeServings ?? recipe.recipeYieldQuantity ?? 1
-  const perServingNutrients = servings && servings > 0 ? divideByServings(totalNutrients, servings) : emptyNutrients()
+  const servings = positiveOrNull(recipe.recipeServings) ?? positiveOrNull(recipe.recipeYieldQuantity) ?? 1
+  const perServingNutrients = divideByServings(totalNutrients, servings)
 
   const result: EstimateResult = {
     slug: recipe.slug,
