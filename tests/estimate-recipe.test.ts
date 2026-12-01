@@ -40,7 +40,7 @@ function unitlessIngredient(foodName: string, quantity: number): MealieIngredien
   }
 }
 
-function makeRecipe(ingredients: MealieIngredient[]): MealieRecipe {
+function makeRecipe(ingredients: MealieIngredient[], overrides: Partial<MealieRecipe> = {}): MealieRecipe {
   return {
     slug: "test-recipe",
     name: "Test Recipe",
@@ -52,6 +52,7 @@ function makeRecipe(ingredients: MealieIngredient[]): MealieRecipe {
     tags: [],
     extras: {},
     householdId: null,
+    ...overrides,
   }
 }
 
@@ -111,6 +112,57 @@ describe("estimateRecipe", () => {
     expect(result.totalNutrients.proteinPer100g).toBeCloseTo(12.5, 1)
     expect(result.perServingNutrients.kcalPer100g).toBe(75)
     expect(result.matchedIngredients.filter((i) => i.matched).map((i) => i.grams)).toEqual([100, 100])
+  })
+
+  describe("servings resolution", () => {
+    beforeEach(() => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(async () => hitsResponse({ "energy-kcal_100g": 100 }, "Hafermilch"))
+    })
+
+    it("falls back to the yield quantity when servings is 0", async () => {
+      const result = await estimateRecipe(
+        makeRecipe([ingredient("Hafermilch", 400)], { recipeServings: 0, recipeYieldQuantity: 4 }),
+      )
+
+      expect(result.servings).toBe(4)
+      expect(result.totalNutrients.kcalPer100g).toBe(400)
+      expect(result.perServingNutrients.kcalPer100g).toBe(100)
+    })
+
+    it("falls back to the yield quantity when servings is null", async () => {
+      const result = await estimateRecipe(
+        makeRecipe([ingredient("Hafermilch", 400)], { recipeServings: null, recipeYieldQuantity: 4 }),
+      )
+
+      expect(result.servings).toBe(4)
+      expect(result.perServingNutrients.kcalPer100g).toBe(100)
+    })
+
+    it("falls back to 1 serving when servings and yield quantity are both 0", async () => {
+      const result = await estimateRecipe(
+        makeRecipe([ingredient("Hafermilch", 400)], { recipeServings: 0, recipeYieldQuantity: 0 }),
+      )
+
+      expect(result.servings).toBe(1)
+      expect(result.perServingNutrients.kcalPer100g).toBe(400)
+    })
+
+    it("falls back to 1 serving when servings and yield quantity are both missing", async () => {
+      const result = await estimateRecipe(
+        makeRecipe([ingredient("Hafermilch", 400)], { recipeServings: null, recipeYieldQuantity: null }),
+      )
+
+      expect(result.servings).toBe(1)
+      expect(result.perServingNutrients.kcalPer100g).toBe(400)
+    })
+
+    it("treats NaN servings as missing", async () => {
+      const result = await estimateRecipe(
+        makeRecipe([ingredient("Hafermilch", 400)], { recipeServings: Number.NaN, recipeYieldQuantity: 4 }),
+      )
+
+      expect(result.servings).toBe(4)
+    })
   })
 
   it("marks ingredients without a unit conversion or OFF match as unmatched", async () => {
