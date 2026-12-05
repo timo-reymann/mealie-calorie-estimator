@@ -97,7 +97,8 @@ describe("estimator UI routes", () => {
     const html = await res.text()
     expect(html).toContain("Backfill / run once")
     expect(html).toContain("Execution history")
-    expect(html).toContain('href="/estimator/history"')
+    expect(html).toContain('<button id="backfill-btn" class="button"')
+    expect(html).toContain('<a class="button" href="/estimator/history">Open history</a>')
   })
 
   it("clicking backfill sends one POST while pending and ignores a second click", async () => {
