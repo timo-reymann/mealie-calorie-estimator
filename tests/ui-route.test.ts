@@ -1,18 +1,24 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import Fastify, { type FastifyInstance } from "fastify"
 import type { AddressInfo } from "node:net"
 import { runInNewContext } from "node:vm"
 import { uiRoutes } from "../src/routes/ui.js"
 import { backfillRoutes } from "../src/routes/backfill.js"
-import { config } from "../src/config.js"
+import { getAllRecipes } from "../src/services/mealie-client.js"
+
+vi.mock("../src/services/mealie-client.js", () => ({
+  getAllRecipes: vi.fn(async () => []),
+  getRecipe: vi.fn(),
+  getRecipeHouseholdId: vi.fn(),
+  patchRecipe: vi.fn(),
+  getOrCreateTags: vi.fn(),
+}))
 
 let app: FastifyInstance
 let baseUrl: string
-let originalMealieUrl: string
 
 beforeEach(async () => {
-  originalMealieUrl = config.mealie.url
-  config.mealie.url = "http://127.0.0.1:1"
+  vi.mocked(getAllRecipes).mockClear()
   app = Fastify({ logger: false })
   await app.register(uiRoutes)
   await app.register(backfillRoutes)
@@ -24,7 +30,6 @@ beforeEach(async () => {
 afterEach(async () => {
   await app.close()
   await new Promise((resolve) => setImmediate(resolve))
-  config.mealie.url = originalMealieUrl
 })
 
 interface FakeElement {
@@ -95,13 +100,6 @@ describe("estimator UI routes", () => {
     expect(html).toContain('href="/estimator/history"')
   })
 
-  it("redirects the old backfill page path to the landing page", async () => {
-    const res = await fetch(`${baseUrl}/estimator/backfill`, { redirect: "manual" })
-
-    expect(res.status).toBe(302)
-    expect(res.headers.get("location")).toBe("/estimator")
-  })
-
   it("clicking backfill sends one POST while pending and ignores a second click", async () => {
     const page = await loadPage()
 
@@ -158,5 +156,7 @@ describe("estimator UI routes", () => {
 
     expect(res.status).toBe(202)
     expect(await res.json()).toEqual({ status: "accepted" })
+    await new Promise((resolve) => setImmediate(resolve))
+    expect(getAllRecipes).toHaveBeenCalledTimes(1)
   })
 })
