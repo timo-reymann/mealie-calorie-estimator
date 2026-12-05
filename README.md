@@ -26,6 +26,7 @@ mealie-calorie-estimator
 - Built-in unit conversion (g, kg, tbsp, tsp, cup, oz, lb)
 - Skips re-estimation via a SHA256 ingredient hash and preserves manually entered calories
 - Webhook, on-demand, and bulk backfill entry points
+- **Backfill UI** at `/estimator/backfill` — a "Backfill / run once" button that triggers `POST /backfill`
 - **Auto-tags** recipes with calorie range and digestibility tags
 - **Execution history** at `/estimator/history` — live view of what was processed, skipped or failed
 
@@ -180,8 +181,13 @@ Per-serving nutrition is calculated by dividing total nutrients by the first ava
 | `POST` | `/webhook` | Apprise webhook for recipe created/updated events |
 | `POST` | `/estimate` | On-demand estimation for a single recipe |
 | `POST` | `/backfill` | Estimate nutrition for all existing recipes |
+| `GET` | `/estimator/backfill` | HTML page with a "Backfill / run once" button that calls `POST /backfill` |
 | `GET` | `/estimator/history` | HTML page listing recent executions |
 | `GET` | `/estimator/history.json` | Recent executions as JSON |
+
+### Backfill UI
+
+Open `http://localhost:8000/estimator/backfill` for a single "Backfill / run once" button. Clicking it sends `POST /backfill` and reports that the run was accepted; the button is disabled while the request is in flight to prevent a double submit. There is no progress view — use `/estimator/history` to watch the run. Like the history page, the backfill page has no authentication, so keep it on a trusted internal network or protect `/estimator/` with an authentication proxy.
 
 ### Estimator History
 
