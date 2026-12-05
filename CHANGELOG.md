@@ -1,3 +1,10 @@
+## [1.15.0](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.3...v1.15.0) (2026-12-05)
+
+### Features
+
+* **ui:** Add backfill page with run-once button ([228b729](https://github.com/timo-reymann/mealie-calorie-estimator/commit/228b7299067cebfadffcc97eec817110f2f7d7ce))
+* **ui:** Add estimator landing page and backfill flow ([2c1f36d](https://github.com/timo-reymann/mealie-calorie-estimator/commit/2c1f36dfa87af0a3cda48fdd52994b2c28396ac0))
+
 ## [1.14.3](https://github.com/timo-reymann/mealie-calorie-estimator/compare/v1.14.2...v1.14.3) (2026-12-01)
 
 ### Bug Fixes
