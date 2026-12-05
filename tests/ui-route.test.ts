@@ -3,13 +3,19 @@ import Fastify, { type FastifyInstance } from "fastify"
 import type { AddressInfo } from "node:net"
 import { runInNewContext } from "node:vm"
 import { uiRoutes } from "../src/routes/ui.js"
+import { backfillRoutes } from "../src/routes/backfill.js"
+import { config } from "../src/config.js"
 
 let app: FastifyInstance
 let baseUrl: string
+let originalMealieUrl: string
 
 beforeEach(async () => {
+  originalMealieUrl = config.mealie.url
+  config.mealie.url = "http://127.0.0.1:1"
   app = Fastify({ logger: false })
   await app.register(uiRoutes)
+  await app.register(backfillRoutes)
   await app.listen({ port: 0, host: "127.0.0.1" })
   const { port } = app.server.address() as AddressInfo
   baseUrl = `http://127.0.0.1:${port}`
@@ -17,6 +23,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await app.close()
+  await new Promise((resolve) => setImmediate(resolve))
+  config.mealie.url = originalMealieUrl
 })
 
 interface FakeElement {
@@ -38,7 +46,7 @@ function fakeElement(): FakeElement {
 }
 
 async function loadPage() {
-  const html = await (await fetch(`${baseUrl}/estimator/backfill`)).text()
+  const html = await (await fetch(`${baseUrl}/estimator`)).text()
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1]
   expect(script).toBeDefined()
 
@@ -48,7 +56,8 @@ async function loadPage() {
   }
   const calls: Array<{ url: string; init: { method?: string } | undefined }> = []
   let settle!: { resolve: (res: { status: number }) => void; reject: (err: Error) => void }
-  const timers: Array<() => void> = []
+  const timers: Array<{ fn: () => void; delay: number }> = []
+  const locations: string[] = []
 
   runInNewContext(script!, {
     document: { getElementById: (id: string) => elements[id] ?? null },
@@ -58,22 +67,23 @@ async function loadPage() {
         settle = { resolve, reject }
       })
     },
-    setTimeout: (fn: () => void) => {
-      timers.push(fn)
+    setTimeout: (fn: () => void, delay: number) => {
+      timers.push({ fn, delay })
     },
+    window: { location: { assign: (url: string) => locations.push(url) } },
   })
 
   const btn = elements["backfill-btn"]!
   const status = elements.status!
   const click = () => btn.listeners.click?.forEach((fn) => fn())
-  const flush = () => new Promise((r) => setImmediate(r))
+  const flush = () => new Promise((resolve) => setImmediate(resolve))
 
-  return { btn, status, calls, click, flush, timers, settle: () => settle }
+  return { btn, status, calls, click, flush, timers, locations, settle: () => settle }
 }
 
-describe("backfill UI route", () => {
-  it("serves the HTML page", async () => {
-    const res = await fetch(`${baseUrl}/estimator/backfill`)
+describe("estimator UI routes", () => {
+  it("serves a landing page with backfill and history cards", async () => {
+    const res = await fetch(`${baseUrl}/estimator`)
 
     expect(res.status).toBe(200)
     expect(res.headers.get("content-type")).toContain("text/html")
@@ -81,21 +91,30 @@ describe("backfill UI route", () => {
 
     const html = await res.text()
     expect(html).toContain("Backfill / run once")
+    expect(html).toContain("Execution history")
+    expect(html).toContain('href="/estimator/history"')
   })
 
-  it("clicking the button sends exactly one POST /backfill while a request is in flight", async () => {
+  it("redirects the old backfill page path to the landing page", async () => {
+    const res = await fetch(`${baseUrl}/estimator/backfill`, { redirect: "manual" })
+
+    expect(res.status).toBe(302)
+    expect(res.headers.get("location")).toBe("/estimator")
+  })
+
+  it("clicking backfill sends one POST while pending and ignores a second click", async () => {
     const page = await loadPage()
 
     page.click()
     page.click()
 
     expect(page.calls).toHaveLength(1)
-    expect(page.calls[0]!.url).toBe("/backfill")
+    expect(page.calls[0]!.url).toBe("/estimator/backfill")
     expect(page.calls[0]!.init?.method).toBe("POST")
     expect(page.btn.disabled).toBe(true)
   })
 
-  it("reports acceptance on 202 and re-enables the button afterwards", async () => {
+  it("reports acceptance and forwards to history after a 202 response", async () => {
     const page = await loadPage()
 
     page.click()
@@ -104,11 +123,10 @@ describe("backfill UI route", () => {
 
     expect(page.status.textContent).toMatch(/accepted/i)
     expect(page.btn.disabled).toBe(true)
-    page.timers.forEach((fn) => fn())
-    expect(page.btn.disabled).toBe(false)
-
-    page.click()
-    expect(page.calls).toHaveLength(2)
+    expect(page.locations).toEqual([])
+    expect(page.timers[0]?.delay).toBe(800)
+    page.timers[0]!.fn()
+    expect(page.locations).toEqual(["/estimator/history"])
   })
 
   it("reports failure with the HTTP status on a non-202 response", async () => {
@@ -121,6 +139,8 @@ describe("backfill UI route", () => {
     expect(page.status.textContent).toMatch(/failed/i)
     expect(page.status.textContent).toContain("500")
     expect(page.status.textContent).not.toMatch(/accepted/i)
+    page.timers[0]!.fn()
+    expect(page.btn.disabled).toBe(false)
   })
 
   it("reports failure when the request errors", async () => {
@@ -131,5 +151,12 @@ describe("backfill UI route", () => {
     await page.flush()
 
     expect(page.status.textContent).toMatch(/failed/i)
+  })
+
+  it("accepts POST /estimator/backfill", async () => {
+    const res = await fetch(`${baseUrl}/estimator/backfill`, { method: "POST" })
+
+    expect(res.status).toBe(202)
+    expect(await res.json()).toEqual({ status: "accepted" })
   })
 })
