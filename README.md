@@ -183,7 +183,6 @@ Per-serving nutrition is calculated by dividing total nutrients by the first ava
 | `POST` | `/backfill` | Estimate nutrition for all existing recipes |
 | `GET` | `/estimator` | HTML landing page with backfill and history cards |
 | `POST` | `/estimator/backfill` | Start a backfill from the estimator UI |
-| `GET` | `/estimator/backfill` | Redirect to the estimator landing page |
 | `GET` | `/estimator/history` | HTML page listing recent executions |
 | `GET` | `/estimator/history.json` | Recent executions as JSON |
 

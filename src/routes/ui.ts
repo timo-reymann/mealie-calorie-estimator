@@ -92,5 +92,4 @@ export function uiRoutes(app: FastifyInstance): void {
 
   app.get("/estimator", servePage)
   app.get("/estimator/", servePage)
-  app.get("/estimator/backfill", (_req, reply) => reply.redirect("/estimator"))
 }
