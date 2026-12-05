@@ -187,7 +187,7 @@ Per-serving nutrition is calculated by dividing total nutrients by the first ava
 
 ### Backfill UI
 
-Open `http://localhost:8000/estimator/backfill` for a single "Backfill / run once" button. Clicking it sends `POST /backfill` and reports that the run was accepted; the button is disabled while the request is in flight to prevent a double submit. There is no progress view — use `/estimator/history` to watch the run. Like the history page, the backfill page has no authentication, so keep it on a trusted internal network or protect `/estimator/` with an authentication proxy.
+Open `http://localhost:8000/estimator/backfill` for a single "Backfill / run once" button. Clicking it sends `POST /backfill` and reports that the run was accepted; the button is disabled while the request is in flight to prevent a double submit. There is no progress view — use `/estimator/history` to watch the run. Like the history page, the backfill page has no authentication, so keep it on a trusted internal network or protect `/estimator/` with an authentication proxy. The button calls `/backfill` on the page's own origin, which is outside the `/estimator` prefix: when publishing the page with the proxy setups below, also route `POST /backfill` to the service behind the same authentication, otherwise the request reaches Mealie instead.
 
 ### Estimator History
 
