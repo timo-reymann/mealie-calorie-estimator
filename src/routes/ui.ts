@@ -24,15 +24,16 @@ const PAGE = String.raw`<!doctype html>
     padding: 24px; border: 1px solid color-mix(in srgb, CanvasText 14%, transparent);
     border-radius: 8px; background: color-mix(in srgb, CanvasText 3%, Canvas);
   }
-  button {
-    height: 40px; padding: 0 20px; border: none; border-radius: 4px;
+  .button {
+    display: inline-flex; min-height: 40px; align-items: center; justify-content: center;
+    padding: 0 20px; border: none; border-radius: 4px;
     background: Highlight; color: HighlightText; font: inherit; font-weight: 500;
-    cursor: pointer;
+    cursor: pointer; text-decoration: none;
   }
+  button.button { height: 40px; }
   button:disabled { opacity: .6; cursor: default; }
-  button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   #status { min-height: 21px; margin: 12px 0 0; font-weight: 500; }
-  .link { display: inline-flex; min-height: 40px; align-items: center; color: LinkText; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -42,13 +43,13 @@ const PAGE = String.raw`<!doctype html>
     <article class="card">
       <h2>Backfill / run once</h2>
       <p>Re-estimate eligible recipes. Unchanged ingredients are skipped and manually entered calories are preserved.</p>
-      <button id="backfill-btn" type="button">Backfill / run once</button>
+      <button id="backfill-btn" class="button" type="button">Backfill / run once</button>
       <p id="status" role="status" aria-live="polite"></p>
     </article>
     <article class="card">
       <h2>Execution history</h2>
       <p>Review recipes that were processed, skipped, or failed, and follow the current backfill.</p>
-      <a class="link" href="/estimator/history">Open history</a>
+      <a class="button" href="/estimator/history">Open history</a>
     </article>
   </section>
 </main>
