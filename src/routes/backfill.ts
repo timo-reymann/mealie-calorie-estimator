@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify"
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify"
 import { getAllRecipes, getRecipe, getRecipeHouseholdId, patchRecipe } from "../services/mealie-client.js"
 import {
   computeIngredientHash,
@@ -115,11 +115,14 @@ async function processBackfill(): Promise<void> {
 }
 
 export function backfillRoutes(app: FastifyInstance): void {
-  app.post("/backfill", (req, reply) => {
+  const triggerBackfill = (_req: FastifyRequest, reply: FastifyReply) => {
     logger.info("Backfill requested")
 
     reply.status(202).send({ status: "accepted" })
 
     setImmediate(() => processBackfill())
-  })
+  }
+
+  app.post("/backfill", triggerBackfill)
+  app.post("/estimator/backfill", triggerBackfill)
 }
