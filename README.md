@@ -188,7 +188,7 @@ Per-serving nutrition is calculated by dividing total nutrients by the first ava
 
 ### Estimator UI
 
-Open `http://localhost:8000/estimator` for the landing page. The Backfill card starts a run with `POST /estimator/backfill`; after the service accepts the request, the page opens `/estimator/history`. The History card opens the execution history directly. The button stays disabled while the request is in flight to prevent a double submit. The UI has no authentication, so keep it on a trusted internal network or protect `/estimator/` with an authentication proxy.
+Open `http://localhost:8000/estimator` for the landing page. The Backfill card starts a run with `POST /estimator/backfill`; after the service accepts the request, the page opens `/estimator/history`. The History card opens the execution history directly. The button stays disabled while the request is in flight to prevent a double submit. See [Publishing the History UI](#publishing-the-history-ui) before exposing the UI.
 
 ### Estimator History
 
@@ -216,7 +216,7 @@ DEV_SEED_HISTORY=true MEALIE_API_TOKEN=dev-token npm run dev
 
 ### Publishing the History UI
 
-The history page is served at `/estimator/history`. The service does not
+The landing page and history page are served under `/estimator/`. The service does not
 provide authentication for this UI. Keep it on a trusted internal network or
 protect `/estimator/` with the same authentication proxy used for your Mealie
 instance before exposing it publicly.
