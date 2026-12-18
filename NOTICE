@@ -560,7 +560,7 @@ SOFTWARE.
 =============================================
 
 Module:  fast-json-stringify
-Version: 7.3.6
+Version: 7.4.1
 License: MIT
 
 MIT License
@@ -658,7 +658,7 @@ The complete list of contributors can be found at:
 =============================================
 
 Module:  fast-uri
-Version: 4.2.3
+Version: 4.2.4
 License: BSD-3-Clause
 
 Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae
@@ -723,7 +723,7 @@ SOFTWARE.
 =============================================
 
 Module:  fastify
-Version: 5.12.8
+Version: 5.12.9
 License: MIT
 
 MIT License
@@ -982,7 +982,7 @@ software or this license, under any kind of legal claim.***
 =============================================
 
 Module:  mealie-calorie-estimator
-Version: 1.14.1
+Version: 1.15.0
 License: GPL-3.0*
 
 GNU GENERAL PUBLIC LICENSE
