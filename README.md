@@ -17,9 +17,7 @@ mealie-calorie-estimator
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=timo-reymann_mealie-calorie-estimator&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=timo-reymann_mealie-calorie-estimator)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=timo-reymann_mealie-calorie-estimator&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=timo-reymann_mealie-calorie-estimator)
 
-<p align="center">
 Automatic nutrition estimation for recipes hosted on a <a href="https://mealie.io/">Mealie</a> instance
-</p>
 
 ## Background
 
