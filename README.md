@@ -1,5 +1,10 @@
 mealie-calorie-estimator
 ===
+
+<p align="center">
+    <img width="300" src="./.github/images/logo.png">
+</p>
+
 [![Standard Readme Style](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 [![GitHub Release](https://img.shields.io/github/v/tag/timo-reymann/mealie-calorie-estimator?label=version)](https://github.com/timo-reymann/mealie-calorie-estimator/releases)
 [![Docker Pulls](https://img.shields.io/docker/pulls/timoreymann/mealie-calorie-estimator?style=flat)](https://hub.docker.com/r/timoreymann/mealie-calorie-estimator)
@@ -13,9 +18,7 @@ mealie-calorie-estimator
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=timo-reymann_mealie-calorie-estimator&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=timo-reymann_mealie-calorie-estimator)
 
 <p align="center">
-    <img width="300" src="./.github/images/logo.png">
-    <br />
-    Automatic nutrition estimation for recipes hosted on a <a href="https://mealie.io/">Mealie</a> instance
+Automatic nutrition estimation for recipes hosted on a <a href="https://mealie.io/">Mealie</a> instance
 </p>
 
 ## Background
