@@ -1,5 +1,6 @@
 mealie-calorie-estimator
 ===
+[![Standard Readme Style](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 [![GitHub Release](https://img.shields.io/github/v/tag/timo-reymann/mealie-calorie-estimator?label=version)](https://github.com/timo-reymann/mealie-calorie-estimator/releases)
 [![Docker Pulls](https://img.shields.io/docker/pulls/timoreymann/mealie-calorie-estimator?style=flat)](https://hub.docker.com/r/timoreymann/mealie-calorie-estimator)
 [![GitHub all releases download count](https://img.shields.io/github/downloads/timo-reymann/mealie-calorie-estimator/total)](https://github.com/timo-reymann/mealie-calorie-estimator/releases)
@@ -17,73 +18,13 @@ mealie-calorie-estimator
     Automatic nutrition estimation for recipes hosted on a <a href="https://mealie.io/">Mealie</a> instance
 </p>
 
-## Features
+## Background
 
-<!-- List features as bullet points -->
+<!-- Add bit of context why the project has been created -->
 
-- Estimates nutrition from [Open Food Facts](https://world.openfoodfacts.org/) (configurable language)
-- Optional LLM fallback for unmatched foods, custom units (Dose, Glas, Päckchen, Bund), and unitless counts
-- Built-in unit conversion (g, kg, tbsp, tsp, cup, oz, lb)
-- Skips re-estimation via a SHA256 ingredient hash and preserves manually entered calories
-- Webhook, on-demand, and bulk backfill entry points
-- **Estimator UI** at `/estimator` — cards for backfill and execution history
-- **Auto-tags** recipes with calorie range and digestibility tags
-- **Execution history** at `/estimator/history` — live view of what was processed, skipped or failed
+Mealie stores nutrition only when entered by hand. Maintaining that for every recipe is tedious, so this service fills the gap automatically from Open Food Facts (and an optional LLM) while leaving manual entries untouched.
 
-## Purpose
-
-This small service enriches [Mealie](https://mealie.io/) (self-hosted recipe manager) with nutritional data by:
-
-1. **Listening for webhooks** triggered when a recipe is created or updated.
-2. **Resolving ingredients** — each `food.name` is searched on Open Food Facts, with an optional LLM estimate per 100g when there is no match.
-3. **Patching nutrition** back into Mealie's nutrition fields.
-
-Unit conversion uses a built-in table for common units. Custom units and unitless counts (e.g. "2 avocado") are treated like "piece" and estimated via LLM when enabled. A SHA256 hash of the ingredients skips re-estimation when nothing changed, and manually entered calories are preserved.
-
-### Auto-Tagging
-
-Every estimated recipe gets up to two auto-tags applied in Mealie: one for calorie range and one for digestibility.
-
-**Calorie tags** (per serving):
-
-| Tag | Range (kcal) |
-|---|---|
-| `Calories:Light` | < 350 |
-| `Calories:Moderate` | 350 – 600 |
-| `Calories:Hearty` | 600 – 850 |
-| `Calories:Heavy` | > 850 |
-
-**Digestibility tags** (based on macronutrient ratios):
-
-| Tag | Criteria |
-|---|---|
-| `Digest:Easy` | fat < 30% of calories AND kcal ≤ 600 |
-| `Digest:Slow` | fat ≥ 40% of calories |
-| `Digest:Moderate` | anything in between (e.g. fat 30–40%, or low-fat but calorie-dense) |
-| `Digest:Unknown` | missing fat or calorie data |
-
-The digestibility heuristic relies on per-serving fat and calorie data — high fat indicates slow digestion, low fat with moderate calories indicates a lighter meal.
-
-Tags are created automatically in Mealie when first needed. On re-estimation, old auto-tags are replaced but user-applied tags are preserved. If a recipe already has nutrition data but is missing auto-tags (e.g. after upgrading), they are added without re-estimating.
-
-### Tag Locale
-
-The auto-tag language is set with `TAG_LOCALE` and is independent of `OFF_LANGUAGE`, which controls the Open Food Facts search language. A German instance can keep English tags (`TAG_LOCALE=en`, the default), or create German tags like `Kalorien:Leicht` and `Verdauung:Unbekannt` with `TAG_LOCALE=de`.
-
-Supported locales:
-
-| `TAG_LOCALE` | Calorie tags | Digest tags |
-|---|---|---|
-| `en` (default) | `Calories:Light`, `Calories:Moderate`, `Calories:Hearty`, `Calories:Heavy` | `Digest:Easy`, `Digest:Moderate`, `Digest:Slow`, `Digest:Unknown` |
-| `de` | `Kalorien:Leicht`, `Kalorien:Mittel`, `Kalorien:Deftig`, `Kalorien:Schwer` | `Verdauung:Leicht`, `Verdauung:Mittel`, `Verdauung:Schwer`, `Verdauung:Unbekannt` |
-
-Unsupported values fall back to `en` with a startup warning. When `TAG_LOCALE` changes, existing auto-tags are replaced on the next run of each recipe (webhook event or `/estimate`) while user-applied tags are preserved. Run `POST /backfill` to migrate all eligible recipes at once.
-
-`POST /backfill` migrates only recipes that are eligible for estimation. With `ESTIMATE_STRATEGY=tagged`, recipes without the estimation tag keep their existing auto-tags. Add the tag to these recipes, or run the backfill with `ESTIMATE_STRATEGY=all`, to migrate the full collection.
-
-Recipes with stored manual calories need two runs: the first run acknowledges the manual entry and stores the estimator hash, but keeps the manual nutrition and the existing tags. The tags then migrate on the next eligible run.
-
-## Installation
+## Install
 
 It's recommended to install it next to your Mealie instance using docker-compose.
 
@@ -266,20 +207,71 @@ by the Recipe Action URL via `HTTP_ALLOW_LIST`; use the exact service name if
 it differs from `calorie-estimator`. See Mealie's [HTTP allow-list security
 configuration](https://mealie.io/documentation/getting-started/installation/backend-config/#security).
 
-## Motivation
+## Features
 
-<!-- Add bit of context why the project has been created -->
+<!-- List features as bullet points -->
 
-Mealie stores nutrition only when entered by hand. Maintaining that for every recipe is tedious, so this service fills the gap automatically from Open Food Facts (and an optional LLM) while leaving manual entries untouched.
+- Estimates nutrition from [Open Food Facts](https://world.openfoodfacts.org/) (configurable language)
+- Optional LLM fallback for unmatched foods, custom units (Dose, Glas, Päckchen, Bund), and unitless counts
+- Built-in unit conversion (g, kg, tbsp, tsp, cup, oz, lb)
+- Skips re-estimation via a SHA256 ingredient hash and preserves manually entered calories
+- Webhook, on-demand, and bulk backfill entry points
+- **Estimator UI** at `/estimator` — cards for backfill and execution history
+- **Auto-tags** recipes with calorie range and digestibility tags
+- **Execution history** at `/estimator/history` — live view of what was processed, skipped or failed
 
-## Contributing
+## Purpose
 
-Contributions are welcome, whether it's:
+This small service enriches [Mealie](https://mealie.io/) (self-hosted recipe manager) with nutritional data by:
 
-- Reporting a bug
-- Discussing the current state of the configuration
-- Submitting a fix
-- Proposing new features
+1. **Listening for webhooks** triggered when a recipe is created or updated.
+2. **Resolving ingredients** — each `food.name` is searched on Open Food Facts, with an optional LLM estimate per 100g when there is no match.
+3. **Patching nutrition** back into Mealie's nutrition fields.
+
+Unit conversion uses a built-in table for common units. Custom units and unitless counts (e.g. "2 avocado") are treated like "piece" and estimated via LLM when enabled. A SHA256 hash of the ingredients skips re-estimation when nothing changed, and manually entered calories are preserved.
+
+### Auto-Tagging
+
+Every estimated recipe gets up to two auto-tags applied in Mealie: one for calorie range and one for digestibility.
+
+**Calorie tags** (per serving):
+
+| Tag | Range (kcal) |
+|---|---|
+| `Calories:Light` | < 350 |
+| `Calories:Moderate` | 350 – 600 |
+| `Calories:Hearty` | 600 – 850 |
+| `Calories:Heavy` | > 850 |
+
+**Digestibility tags** (based on macronutrient ratios):
+
+| Tag | Criteria |
+|---|---|
+| `Digest:Easy` | fat < 30% of calories AND kcal ≤ 600 |
+| `Digest:Slow` | fat ≥ 40% of calories |
+| `Digest:Moderate` | anything in between (e.g. fat 30–40%, or low-fat but calorie-dense) |
+| `Digest:Unknown` | missing fat or calorie data |
+
+The digestibility heuristic relies on per-serving fat and calorie data — high fat indicates slow digestion, low fat with moderate calories indicates a lighter meal.
+
+Tags are created automatically in Mealie when first needed. On re-estimation, old auto-tags are replaced but user-applied tags are preserved. If a recipe already has nutrition data but is missing auto-tags (e.g. after upgrading), they are added without re-estimating.
+
+### Tag Locale
+
+The auto-tag language is set with `TAG_LOCALE` and is independent of `OFF_LANGUAGE`, which controls the Open Food Facts search language. A German instance can keep English tags (`TAG_LOCALE=en`, the default), or create German tags like `Kalorien:Leicht` and `Verdauung:Unbekannt` with `TAG_LOCALE=de`.
+
+Supported locales:
+
+| `TAG_LOCALE` | Calorie tags | Digest tags |
+|---|---|---|
+| `en` (default) | `Calories:Light`, `Calories:Moderate`, `Calories:Hearty`, `Calories:Heavy` | `Digest:Easy`, `Digest:Moderate`, `Digest:Slow`, `Digest:Unknown` |
+| `de` | `Kalorien:Leicht`, `Kalorien:Mittel`, `Kalorien:Deftig`, `Kalorien:Schwer` | `Verdauung:Leicht`, `Verdauung:Mittel`, `Verdauung:Schwer`, `Verdauung:Unbekannt` |
+
+Unsupported values fall back to `en` with a startup warning. When `TAG_LOCALE` changes, existing auto-tags are replaced on the next run of each recipe (webhook event or `/estimate`) while user-applied tags are preserved. Run `POST /backfill` to migrate all eligible recipes at once.
+
+`POST /backfill` migrates only recipes that are eligible for estimation. With `ESTIMATE_STRATEGY=tagged`, recipes without the estimation tag keep their existing auto-tags. Add the tag to these recipes, or run the backfill with `ESTIMATE_STRATEGY=all`, to migrate the full collection.
+
+Recipes with stored manual calories need two runs: the first run acknowledges the manual entry and stores the estimator hash, but keeps the manual nutrition and the existing tags. The tags then migrate on the next eligible run.
 
 ## Development
 
@@ -308,3 +300,15 @@ The test profile starts Mealie (SQLite), a mock Open Food Facts server, and the 
 ```sh
 npm run build
 ```
+
+## Contributing
+
+Contributions are welcome, whether it's:
+
+- Reporting a bug
+- Discussing the current state of the configuration
+- Submitting a fix
+- Proposing new features
+
+## License
+This project is licensed under the terms of the [LICENSE](./LICENSE) file.
