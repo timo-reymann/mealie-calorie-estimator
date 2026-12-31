@@ -10,7 +10,7 @@ only_tags: &only_tags
 orbs:
   node: circleci/node@7.3.0
   docker: circleci/docker@4.0.2
-  codecov: codecov/codecov@6.1.0
+  codecov: codecov/codecov@6.2.0
   semantic-release: trustedshops-public/semantic-release@6.1.0
 
 executors:
